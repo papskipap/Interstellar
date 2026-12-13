@@ -1,3 +1,4 @@
+
 name: Build Interstellar APK
 
 on:
@@ -55,8 +56,18 @@ jobs:
           qmake -r -spec android-clang stellarium.pro ANDROID_ABIS=arm64-v8a
           make -j2
 
+          echo "Searching for deployment settings..."
+          DEPLOYMENT_FILE=$(find . -name '*deployment-settings.json' -print -quit)
+          echo "Deployment file: $DEPLOYMENT_FILE"
+
+          if [ -z "$DEPLOYMENT_FILE" ]; then
+            echo "ERROR: Qt did not generate deployment-settings.json"
+            find . -maxdepth 3 -type f -name '*.json' -print
+            exit 1
+          fi
+
           androiddeployqt \
-            --input android-libstellarium.so-deployment-settings.json \
+            --input "$DEPLOYMENT_FILE" \
             --output android-build \
             --android-platform android-29 \
             --gradle
@@ -67,3 +78,4 @@ jobs:
           name: Interstellar-APK
           path: android-build/build/outputs/apk/**/*.apk
           if-no-files-found: error
+
