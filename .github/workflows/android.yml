@@ -21,7 +21,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '8'
+          java-version: '17'
 
       - name: Install Android SDK
         uses: android-actions/setup-android@v3
@@ -36,6 +36,12 @@ jobs:
           python3 -m pip install --user aqtinstall
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           aqt install-qt linux android 5.14.2 android -O "$GITHUB_WORKSPACE/Qt"
+
+      - name: Select Java 8 for legacy Gradle
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
 
       - name: Build Interstellar
         run: |
