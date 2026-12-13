@@ -36,8 +36,8 @@ android {
 	QT += androidextras
 	ANDROID_PACKAGE_SOURCE_DIR = $$PWD/android
 	ANDROID_PACKAGE = com.noctuasoftware.stellarium
-        ANDROID_MINIMUM_VERSION = 16
-        ANDROID_TARGET_VERSION = 26
+        ANDROID_MINIMUM_VERSION = 23
+        ANDROID_TARGET_VERSION = 29
 	ANDROID_APP_NAME = Interstellar
 
 	data_dir.source = mobileData/data
@@ -450,11 +450,6 @@ OTHER_FILES += \
 	data/qml/AnglePicker.qml \
 	data/qml/ValuePicker.qml \
 
-contains(ANDROID_TARGET_ARCH,armeabi-v7a) {
-    ANDROID_EXTRA_LIBS = \
-        $$PWD/../openssl-1.1.0h/libcrypto.so \
-        $$PWD/../openssl-1.1.0h/libssl.so
-}
 
 DISTFILES += \
     android/AndroidManifest.xml \
@@ -478,6 +473,4 @@ DISTFILES += \
     android/gradlew.bat \
     android/res/values/strings.xml \
     android/src/com/noctuasoftware/stellarium/Stellarium.java
-android: include(/home/cheng/Android/android_openssl/openssl.pri)
-
-ANDROID_EXTRA_LIBS = /home/cheng/Android/android_openssl/no-asm/latest/arm/libcrypto_1_1.so /home/cheng/Android/android_openssl/no-asm/latest/arm/libssl_1_1.so /home/cheng/Android/android_openssl/no-asm/latest/arm64/libcrypto_1_1.so /home/cheng/Android/android_openssl/no-asm/latest/arm64/libssl_1_1.so /home/cheng/Android/android_openssl/no-asm/latest/x86/libcrypto_1_1.so /home/cheng/Android/android_openssl/no-asm/latest/x86/libssl_1_1.so /home/cheng/Android/android_openssl/no-asm/latest/x86_64/libcrypto_1_1.so /home/cheng/Android/android_openssl/no-asm/latest/x86_64/libssl_1_1.so
+android { include($$PWD/android_openssl/openssl.pri) }
