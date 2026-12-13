@@ -66,6 +66,8 @@ jobs:
             exit 1
           fi
 
+          mkdir -p android-build/libs/arm64-v8a
+          cp libstellarium_arm64-v8a.so android-build/libs/arm64-v8a/
           androiddeployqt \
             --input "$DEPLOYMENT_FILE" \
             --output android-build \
