@@ -1,0 +1,61 @@
+name: Build Interstellar APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK and NDK
+        run: |
+          sdkmanager "platform-tools" "platforms;android-29" "build-tools;28.0.3" "ndk;21.3.6528147"
+          yes | sdkmanager --licenses
+
+      - name: Install Qt
+        run: |
+          python3 -m pip install --user aqtinstall
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          aqt install-qt linux android 5.14.2 android -O "$GITHUB_WORKSPACE/Qt"
+
+      - name: Build Interstellar
+        run: |
+          export QT_ROOT="$GITHUB_WORKSPACE/Qt/5.14.2/android"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/21.3.6528147"
+          export PATH="$QT_ROOT/bin:$PATH"
+
+          qmake -r -spec android-clang stellarium.pro ANDROID_ABIS=arm64-v8a
+          make -j2
+
+          androiddeployqt \
+            --input android-libstellarium.so-deployment-settings.json \
+            --output android-build \
+            --android-platform android-29 \
+            --gradle
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Interstellar-APK
+          path: android-build/build/outputs/apk/**/*.apk
+          if-no-files-found: error
